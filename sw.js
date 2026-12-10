@@ -1,6 +1,7 @@
 // Busca a versão nova na internet; sem internet, usa a cópia guardada.
-const C='meu-controle-v1',A=['./','./index.html','./style.css','./core.js','./views.js','./app.js','./manifest.json','./icon-192.png','./icon-512.png'];
+const C='meu-controle-v2',A=['./','./index.html','./style.css','./core.js','./views.js','./app.js','./manifest.json','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(A)))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;
- e.respondWith(fetch(e.request).then(r=>{const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp));return r}).catch(()=>caches.match(e.request,{ignoreSearch:true})))});
+ const mesmo=new URL(e.request.url).origin===location.origin;
+ e.respondWith(fetch(e.request,mesmo?{cache:'no-cache'}:{}).then(r=>{const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp));return r}).catch(()=>caches.match(e.request,{ignoreSearch:true})))});
