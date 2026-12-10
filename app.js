@@ -106,7 +106,13 @@ function markBk(){try{localStorage.setItem(KB,TODAY)}catch(e){}commit('Backup fe
 async function doBk(){const nm='backup-meu-controle-'+TODAY+'.json',bl=new Blob([JSON.stringify(S)],{type:'application/json'});
  try{const f=new File([bl],nm,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:nm});return markBk()}}catch(e){if(e.name=='AbortError')return}
  const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=nm;document.body.appendChild(a);a.click();a.remove();markBk();toast('Backup salvo em Downloads')}
+function juntarCompras(o){const tot=sum(o.compras||[],c=>c.parc?c.parc:c.v);
+ if(!confirm(`Juntar ${(o.compras||[]).length} compras do "${o.titulo||'arquivo'}" (fatura de R$ ${N(tot,2)}) ao que já está no app? Nada será apagado.`))return;
+ const ids={};(o.cards||[]).forEach(c=>{let ex=S.cards.find(x=>x.n.trim().toLowerCase()==c.n.trim().toLowerCase());if(!ex){ex={id:uid(),n:c.n,fecha:c.fecha,venc:c.venc,lim:c.lim||0};S.cards.push(ex)}ids[c.ref]=ex.id});
+ let novas=0,rep=0;(o.compras||[]).forEach(c=>{if(c.imp&&S.compras.some(x=>x.imp==c.imp)){rep++;return}const n=c.n||1;S.compras.push({id:uid(),imp:c.imp,card:ids[c.card]||c.card,d:c.d,ds:c.ds,v:r2(c.parc?c.parc*n:c.v),n,of:c.of||0,cat:c.cat||'Outros'});novas++});
+ commit(`${novas} compras juntadas${rep?' ('+rep+' já estavam no app)':''}`,false)}
 function importar(t){let o;try{o=JSON.parse(t)}catch(e){alert('Backup inválido.');return}
+ if(o&&o.tipo==='meu-controle-juntar'){juntarCompras(o);return}
  if(o&&o.v&&o.cfg&&o.days){if(!confirm('Isso troca TODOS os dados atuais pelos do backup. Continuar?'))return;S=Object.assign(novo(),o);MIG=null;commit('Dados restaurados',false);return}
  if(o&&o.days&&o.cfg){if(!confirm('Backup do app antigo de entregas. Juntar os dias dele aos dados atuais?'))return;const t2=novo();migrar(t2,o,null);Object.assign(S.days,t2.days);commit('Dias de entregas importados',false);return}
  if(o&&Array.isArray(o.items)){if(!confirm('Backup do app antigo de gastos. Juntar os lançamentos aos dados atuais?'))return;const t2=novo();migrar(t2,null,o);S.lanc=S.lanc.concat(t2.lanc);commit('Gastos importados',false);return}

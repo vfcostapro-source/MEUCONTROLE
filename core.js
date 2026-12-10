@@ -122,7 +122,7 @@ function parcProximo(){const k=paydays(1)[0];const pp=parcPer(k);return{k,...pp,
 function dueYM(card,d){const x=pd(d);const add=card.venc>card.fecha?(x.d<=card.fecha?0:1):(x.d<=card.fecha?1:2);return ymK(x.y,x.m+add)}
 function parcelas(cp){const card=S.cards.find(c=>c.id==cp.card);if(!card)return[];const c0=Math.round(cp.v*100),b=Math.floor(c0/cp.n),y0=dueYM(card,cp.d),o=[];
  for(let i=0;i<cp.n;i++)o.push({ym:addM(y0,i),v:(i==cp.n-1?c0-b*(cp.n-1):b)/100,i:i+1});return o}
-function fatura(cid,ym){const it=[];S.compras.filter(c=>c.card==cid).forEach(c=>parcelas(c).forEach(p=>{if(p.ym==ym)it.push({id:c.id,ds:c.ds+(c.n>1?' '+p.i+'/'+c.n:''),v:p.v,d:c.d,cat:c.cat})}));return{it,tot:r2(sum(it,x=>x.v))}}
+function fatura(cid,ym){const it=[];S.compras.filter(c=>c.card==cid).forEach(c=>parcelas(c).forEach(p=>{if(p.ym==ym){const of=c.of||0,nt=c.n+of;it.push({id:c.id,ds:c.ds+(nt>1?' '+(p.i+of)+'/'+nt:''),v:p.v,d:c.d,cat:c.cat})}}));return{it,tot:r2(sum(it,x=>x.v))}}
 /* fatura que ainda recebe compras hoje */
 const fatAberta=card=>dueYM(card,TODAY);
 /* próxima fatura a pagar (a mais antiga não paga até a aberta) */
