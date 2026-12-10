@@ -176,7 +176,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
  case 'bk':doBk();break;
  case 'bkTxt':navigator.clipboard.writeText(JSON.stringify(S)).then(()=>{markBk();toast('Backup copiado. Cole numa conversa sua no WhatsApp.')},()=>toast('Não consegui copiar'));break;
  case 'restTxt':importar(val('rt'));break;
- case 'apagar':if(prompt('Isso apaga TUDO deste app. Para confirmar, digite APAGAR')==='APAGAR'){localStorage.removeItem(K);location.reload()}break;
+ case 'apagar':if(prompt('Isso apaga TUDO deste app e começa do zero (os apps antigos não são mexidos). Para confirmar, digite APAGAR')==='APAGAR'){S=novo();MIG=null;save();try{localStorage.removeItem(KB)}catch(e){}location.reload()}break;
  case 'cal':calMon=CUR;calSel=TODAY;openSheet('Calendário',COR.i,sCal(),'cal');break;
  case 'rel':rmon=tab=='e'?emon:CUR;openSheet('Relatório do mês',COR.i,sRel(),'rel');break;
  case 'print':$('pr').innerHTML=prHtml(rmon);setTimeout(()=>window.print(),80);break;
