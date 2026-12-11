@@ -106,11 +106,19 @@ function markBk(){try{localStorage.setItem(KB,TODAY)}catch(e){}commit('Backup fe
 async function doBk(){const nm='backup-meu-controle-'+TODAY+'.json',bl=new Blob([JSON.stringify(S)],{type:'application/json'});
  try{const f=new File([bl],nm,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:nm});return markBk()}}catch(e){if(e.name=='AbortError')return}
  const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=nm;document.body.appendChild(a);a.click();a.remove();markBk();toast('Backup salvo em Downloads')}
-function juntarCompras(o){const tot=sum(o.compras||[],c=>c.parc?c.parc:c.v);
- if(!confirm(`Juntar ${(o.compras||[]).length} compras do "${o.titulo||'arquivo'}" (fatura de R$ ${N(tot,2)}) ao que já está no app? Nada será apagado.`))return;
+const semAc=s=>(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim();
+function juntarCompras(o){const cs=o.compras||[],dv=o.dividas||[],tot=sum(cs,c=>c.parc?c.parc:c.v),pt=[];
+ if(cs.length)pt.push(`${cs.length} compras (fatura de R$ ${N(tot,2)})`);if(dv.length)pt.push(`${dv.length} dívidas (R$ ${N(sum(dv,d=>d.orig),2)})`);
+ if(!pt.length){alert('O arquivo está vazio.');return}
+ if(!confirm(`Juntar ${pt.join(' e ')} do "${o.titulo||'arquivo'}" ao que já está no app? Nada será apagado.`))return;
+ const msg=[];if(dv.length){let nd=0,rd=0;dv.forEach(x=>{const tp=x.tipo||'avulsa';
+   if(S.divs.some(d=>(x.imp&&d.imp==x.imp)||semAc(d.n)==semAc(x.n)||(x.seExiste&&d.tipo==tp&&semAc(d.n).includes(semAc(x.seExiste))))){rd++;return}
+   S.divs.push({id:uid(),imp:x.imp,pagos:[],steps:[0,0,0,0],criado:TODAY,jurs:{},jurDesde:CUR,tipo:tp,n:x.n,orig:r2(x.orig),jur:x.jur||0,neg:x.neg&&(tp=='avulsa'||tp=='acordo')?1:0,obs:x.obs||''});nd++});
+  msg.push(`${nd} dívidas juntadas${rd?' ('+rd+' já estavam no app)':''}`)}
+ if(!cs.length){tab='d';dsub='neg';commit(msg.join(' · '),false);return}
  const ids={};(o.cards||[]).forEach(c=>{let ex=S.cards.find(x=>x.n.trim().toLowerCase()==c.n.trim().toLowerCase());if(!ex){ex={id:uid(),n:c.n,fecha:c.fecha,venc:c.venc,lim:c.lim||0};S.cards.push(ex)}ids[c.ref]=ex.id});
  let novas=0,rep=0;(o.compras||[]).forEach(c=>{if(c.imp&&S.compras.some(x=>x.imp==c.imp)){rep++;return}const n=c.n||1;S.compras.push({id:uid(),imp:c.imp,card:ids[c.card]||c.card,d:c.d,ds:c.ds,v:r2(c.parc?c.parc*n:c.v),n,of:c.of||0,cat:c.cat||'Outros'});novas++});
- commit(`${novas} compras juntadas${rep?' ('+rep+' já estavam no app)':''}`,false)}
+ msg.unshift(`${novas} compras juntadas${rep?' ('+rep+' já estavam no app)':''}`);commit(msg.join(' · '),false)}
 function importar(t){let o;try{o=JSON.parse(t)}catch(e){alert('Backup inválido.');return}
  if(o&&o.tipo==='meu-controle-juntar'){juntarCompras(o);return}
  if(o&&o.v&&o.cfg&&o.days){if(!confirm('Isso troca TODOS os dados atuais pelos do backup. Continuar?'))return;S=Object.assign(novo(),o);MIG=null;commit('Dados restaurados',false);return}
