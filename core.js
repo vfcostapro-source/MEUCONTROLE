@@ -104,7 +104,8 @@ function payInfo(k){const p=pd(k);if(p.d==25){const ym=ymK(p.y,p.m-1);return{ym,
 const payDate=(ym,q)=>{const p=pd(ym);return q==1?ymd(p.y,p.m+1,25):ymd(p.y,p.m+2,10)};
 const recEst=(ym,q)=>agg(inQ(ym,q)).g;
 function recv(ym,q){const c=S.recebs[recKey(ym,q)];return c?c.v:recEst(ym,q)}
-const recConf=(ym,q)=>!!S.recebs[recKey(ym,q)];
+const recConf=(ym,q)=>{const c=S.recebs[recKey(ym,q)];return !!c&&!c.est};
+const recInf=(ym,q)=>{const c=S.recebs[recKey(ym,q)];return !!c&&!!c.est};
 function paydays(n,from){const o=[];let p=pd(from||TODAY),y=p.y,m=p.m;while(o.length<n){[10,25].forEach(d=>{const k=ymd(y,m,d);if(k>=(from||TODAY)&&o.length<n)o.push(k)});m++}return o}
 function paydaysIn(ym){return[10,25].map(d=>ym+'-'+pad(d))}
 /* o que caiu na conta no mês: só pagamentos a partir do início do app (antes disso valem os lançamentos do app antigo) */
@@ -209,7 +210,7 @@ function avisos(){const a=[],D=S.av.dism;
  const b=bkDias();if(temDados()&&b>=7)a.push({id:'bk'+TODAY,c:'r',t:b>900?'Você ainda não fez nenhum backup. Se o celular quebrar, perde tudo.':`Faz ${b} dias que você não faz backup. Se o celular quebrar, perde tudo.`,act:[['bk','Fazer backup']]});
  const ont=addD(TODAY,-1);if(dow(ont)!=0&&Object.keys(S.days).length&&!calc(ont).pac&&!calc(ont).folga)a.push({id:'ont'+ont,t:'Ontem não teve lançamento de entregas. Esqueceu de anotar?',act:[['lancOnt','Lançar ontem'],['folga','Não trabalhei']]});
  paydays(2,addD(TODAY,-20)).concat(paydays(2)).filter((k,i,ar)=>ar.indexOf(k)==i).forEach(k=>{const pi=payInfo(k),n=Math.round((new Date(k+'T12:00')-new Date(TODAY+'T12:00'))/864e5);
-  if(k>=S.inicio&&n<=2&&n>=-20&&!recConf(pi.ym,pi.q))a.push({id:'rc'+k,t:`${n<=0?(n==0?'Hoje':'Dia '+dm(k)):'Dia '+dm(k)} ${n<=0?'caiu':'cai'} a ${pi.lb}: ${R(recEst(pi.ym,pi.q))} (estimado). Confirme quanto caiu.`,act:[['conf:'+k,'Confirmar valor']],cal:[`Recebimento ${pi.lb}`,k]})});
+  if(k>=S.inicio&&n<=2&&n>=-20&&!recConf(pi.ym,pi.q))a.push({id:'rc'+k,t:`${n<=0?(n==0?'Hoje':'Dia '+dm(k)):'Dia '+dm(k)} ${n<=0?'caiu':'cai'} a ${pi.lb}: ${R(recv(pi.ym,pi.q))} (estimado). Confirme quanto caiu.`,act:[['conf:'+k,'Confirmar valor']],cal:[`Recebimento ${pi.lb}`,k]})});
  paydays(2).forEach(k=>{const P=plano(k),n=Math.round((new Date(k+'T12:00')-new Date(TODAY+'T12:00'))/864e5);if(P.sobra<0&&n<=10)a.push({id:'pl'+k+Math.round(P.sobra),c:'r',t:`O pagamento de ${dm(k)} vai faltar ${R(-P.sobra)}. Veja o Plano da quinzena.`,go:'i'})});
  S.fixos.forEach(f=>{const n=dd(f.dia);[CUR,addM(CUR,1)].forEach(ym=>{const nn=dd(f.dia,ym);if(nn>3||nn<-10||S.fixPagos[f.id+'|'+ym])return;a.push({id:'fx'+f.id+ym,c:nn<0?'r':'',t:`${f.n}: ${R(fixV(f,ym))} vence ${quando(nn)} (dia ${f.dia}).`,act:[['fxp:'+f.id+'|'+ym,'Paguei']],cal:[`Pagar ${f.n} - ${R(fixV(f,ym))}`,ymd(+ym.slice(0,4),+ym.slice(5)-1,Math.min(f.dia,28)),'MONTHLY']})})});
  S.cards.forEach(c=>{const ym=fatPagar(c),t=fatura(c.id,ym).tot,p=pd(ym),n=Math.round((new Date(ymd(p.y,p.m,c.venc)+'T12:00')-new Date(TODAY+'T12:00'))/864e5);if(t>0&&n<=3&&!S.fatPagas[c.id+'|'+ym])a.push({id:'ft'+c.id+ym,c:n<0?'r':'',t:`Fatura ${c.n}: ${R(t)} vence ${quando(n)} (dia ${c.venc}).`,act:[['go:f:cart','Ver fatura']],cal:[`Pagar fatura ${c.n}`,ymd(p.y,p.m,c.venc),'MONTHLY']})});

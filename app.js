@@ -107,15 +107,20 @@ async function doBk(){const nm='backup-meu-controle-'+TODAY+'.json',bl=new Blob(
  try{const f=new File([bl],nm,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:nm});return markBk()}}catch(e){if(e.name=='AbortError')return}
  const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=nm;document.body.appendChild(a);a.click();a.remove();markBk();toast('Backup salvo em Downloads')}
 const semAc=s=>(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim();
-function juntarCompras(o){const cs=o.compras||[],dv=o.dividas||[],tot=sum(cs,c=>c.parc?c.parc:c.v),pt=[];
+function juntarCompras(o){const cs=o.compras||[],dv=o.dividas||[],rc=o.recebimentos||[],av=o.avisos||[],tot=sum(cs,c=>c.parc?c.parc:c.v),pt=[];
  if(cs.length)pt.push(`${cs.length} compras (fatura de R$ ${N(tot,2)})`);if(dv.length)pt.push(`${dv.length} dívidas (R$ ${N(sum(dv,d=>d.orig),2)})`);
+ if(rc.length)pt.push(`${rc.length} valores a receber`);if(av.length)pt.push(`${av.length} avisos`);
  if(!pt.length){alert('O arquivo está vazio.');return}
- if(!confirm(`Juntar ${pt.join(' e ')} do "${o.titulo||'arquivo'}" ao que já está no app? Nada será apagado.`))return;
- const msg=[];if(dv.length){let nd=0,rd=0;dv.forEach(x=>{const tp=x.tipo||'avulsa';
+ if(!confirm(`Juntar ${pt.join(', ')} do "${o.titulo||'arquivo'}" ao que já está no app? Nada será apagado.`))return;
+ const msg=[];
+ if(rc.length){let nr=0,jc=0;rc.forEach(x=>{const pi=payInfo(x.dia);if(recConf(pi.ym,pi.q)){jc++;return}S.recebs[recKey(pi.ym,pi.q)]={v:r2(x.v),d:TODAY,est:1};nr++});
+  msg.push(`${nr} valores a receber${jc?' ('+jc+' já confirmados)':''}`)}
+ if(av.length){let na=0;av.forEach(x=>{if(S.av.meus.some(m=>semAc(m.t)==semAc(x.t)&&m.d==x.d))return;S.av.meus.push({id:uid(),t:x.t,d:x.d,rep:x.rep||'Uma vez'});na++});msg.push(`${na} avisos`)}
+ if(dv.length){let nd=0,rd=0;dv.forEach(x=>{const tp=x.tipo||'avulsa';
    if(S.divs.some(d=>(x.imp&&d.imp==x.imp)||semAc(d.n)==semAc(x.n)||(x.seExiste&&d.tipo==tp&&semAc(d.n).includes(semAc(x.seExiste))))){rd++;return}
    S.divs.push({id:uid(),imp:x.imp,pagos:[],steps:[0,0,0,0],criado:TODAY,jurs:{},jurDesde:CUR,tipo:tp,n:x.n,orig:r2(x.orig),jur:x.jur||0,neg:x.neg&&(tp=='avulsa'||tp=='acordo')?1:0,obs:x.obs||''});nd++});
   msg.push(`${nd} dívidas juntadas${rd?' ('+rd+' já estavam no app)':''}`)}
- if(!cs.length){tab='d';dsub='neg';commit(msg.join(' · '),false);return}
+ if(!cs.length){if(dv.length){tab='d';dsub='neg'}else tab='i';commit(msg.join(' · '),false);return}
  const ids={};(o.cards||[]).forEach(c=>{let ex=S.cards.find(x=>x.n.trim().toLowerCase()==c.n.trim().toLowerCase());if(!ex){ex={id:uid(),n:c.n,fecha:c.fecha,venc:c.venc,lim:c.lim||0};S.cards.push(ex)}ids[c.ref]=ex.id});
  let novas=0,rep=0;(o.compras||[]).forEach(c=>{if(c.imp&&S.compras.some(x=>x.imp==c.imp)){rep++;return}const n=c.n||1;S.compras.push({id:uid(),imp:c.imp,card:ids[c.card]||c.card,d:c.d,ds:c.ds,v:r2(c.parc?c.parc*n:c.v),n,of:c.of||0,cat:c.cat||'Outros'});novas++});
  msg.unshift(`${novas} compras juntadas${rep?' ('+rep+' já estavam no app)':''}`);commit(msg.join(' · '),false)}
@@ -182,7 +187,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
  if(A.startsWith('fxp:')){S.fixPagos[A.slice(4)]={d:TODAY};commit('Marcada como paga');return}
  if(A.startsWith('oleo:')){const t=A.slice(5),km=t=='moto'?kmMoto():kmCarro();if(km==null){toast('Informe o km do painel primeiro');return}S.veic[t].ultOleo=km;commit('Contagem do óleo zerada em '+N(km)+' km');return}
  if(A.startsWith('conf:')){const k=A.slice(5),pi=payInfo(k),c=S.recebs[recKey(pi.ym,pi.q)];openSheet('Confirmar recebimento',COR.f,`<div class="card" style="margin-top:12px"><h3>${pi.lb}</h3>${rw('Estimado pelas entregas',R(recEst(pi.ym,pi.q)))}<label>Quanto caiu de verdade?<input id="rcv" inputmode="decimal" value="${c?c.v:r2(recEst(pi.ym,pi.q))}"></label><button class="b" data-a="rcSave" data-k="${k}">Confirmar</button>${c?`<button class="b s" data-a="rcDel" data-k="${k}">Voltar para o estimado</button>`:''}<div class="lbl">Se veio diferente (desconto, devolução, erro), o app guarda a diferença.</div></div>`,'rc');return}
- if(A=='rcSave'||A=='rcDel'){const pi=payInfo(d.k),key=recKey(pi.ym,pi.q);if(A=='rcDel')delete S.recebs[key];else{const v=num(val('rcv')),df=r2(v-recEst(pi.ym,pi.q));S.recebs[key]={v,d:TODAY};toast(Math.abs(df)<.01?'Confirmado: bateu certinho':'Confirmado. Diferença de '+R(df)+' em relação ao estimado')}sheetK='';$('sheet').hidden=true;commit();return}
+ if(A=='rcSave'||A=='rcDel'){const pi=payInfo(d.k),key=recKey(pi.ym,pi.q);if(A=='rcDel')delete S.recebs[key];else{const v=num(val('rcv')),df=r2(v-(recInf(pi.ym,pi.q)?S.recebs[key].v:recEst(pi.ym,pi.q)));S.recebs[key]={v,d:TODAY};toast(Math.abs(df)<.01?'Confirmado: bateu certinho':'Confirmado. Diferença de '+R(df)+' em relação ao estimado')}sheetK='';$('sheet').hidden=true;commit();return}
  if(A.startsWith('meuOk:')){const m=S.av.meus.find(x=>x.id==A.slice(6));m.feito=proxMeu(m);commit();return}
  switch(A){
  case 'fechar':closeSheet();break;
