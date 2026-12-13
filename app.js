@@ -108,7 +108,7 @@ async function doBk(){const nm='backup-meu-controle-'+TODAY+'.json',bl=new Blob(
  const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=nm;document.body.appendChild(a);a.click();a.remove();markBk();toast('Backup salvo em Downloads')}
 const semAc=s=>(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim();
 function juntarCompras(o){const cs=o.compras||[],dv=o.dividas||[],rc=o.recebimentos||[],av=o.avisos||[],tot=sum(cs,c=>c.parc?c.parc:c.v),pt=[];
- if(cs.length)pt.push(`${cs.length} compras (fatura de R$ ${N(tot,2)})`);if(dv.length)pt.push(`${dv.length} dívidas (R$ ${N(sum(dv,d=>d.orig),2)})`);
+ if(cs.length)pt.push(`${cs.length} compras (total ${R(tot)})`);if(dv.length)pt.push(`${dv.length} dívidas (total ${R(sum(dv,d=>d.orig))})`);
  if(rc.length)pt.push(`${rc.length} valores a receber`);if(av.length)pt.push(`${av.length} avisos`);
  if(!pt.length){alert('O arquivo está vazio.');return}
  if(!confirm(`Juntar ${pt.join(', ')} do "${o.titulo||'arquivo'}" ao que já está no app? Nada será apagado.`))return;

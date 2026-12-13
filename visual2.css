@@ -1,0 +1,71 @@
+/* Visual 2 (teste): só aparência, nada de lógica */
+:root{--bg:light-dark(#f2f4f8,#0a0f1a);--sf:light-dark(#fff,#131b2b);--sf2:light-dark(#f3f5f9,#0f1626);--ln:light-dark(#e8ecf2,#222d43)}
+#app{background:var(--bg)}
+.bar{background:linear-gradient(135deg,var(--ac),color-mix(in srgb,var(--ac) 72%,#000));padding-bottom:16px;border-radius:0 0 22px 22px;box-shadow:0 6px 18px -10px color-mix(in srgb,var(--ac) 80%,#000)}
+.bar b{font-size:22px;letter-spacing:-.3px}
+.ib{background:#ffffff22;border-radius:14px}
+#scr{padding:6px 14px 100px}
+
+/* cartões */
+.card{border:0;border-radius:20px;padding:16px;margin:12px 0;box-shadow:0 1px 2px light-dark(#1a254012,#0006),0 8px 24px -14px light-dark(#1a254030,#000a)}
+.card.hi{border:0;box-shadow:0 0 0 2px var(--ac),0 10px 26px -14px var(--ac)}
+h3{font-size:17px;letter-spacing:-.2px}
+
+/* cartão de destaque: o primeiro cartão de cada tela ganha a cor da aba */
+#scr>.card:not(.card ~ .card){background:linear-gradient(140deg,var(--ac),color-mix(in srgb,var(--ac) 68%,#000));color:#fff;box-shadow:0 14px 30px -16px var(--ac)}
+#scr>.card:not(.card ~ .card) .lbl,#scr>.card:not(.card ~ .card) label{color:#ffffffc4}
+#scr>.card:not(.card ~ .card) .pos,#scr>.card:not(.card ~ .card) .neg,#scr>.card:not(.card ~ .card) b{color:#fff}
+#scr>.card:not(.card ~ .card) .row{border-color:#ffffff2e}
+#scr>.card:not(.card ~ .card) .b.s{background:#ffffff26;border-color:#ffffff40;color:#fff}
+#scr>.card:not(.card ~ .card) .meter{background:#ffffff30;border:0}#scr>.card:not(.card ~ .card) .meter i{background:#fff}
+#scr>.card:not(.card ~ .card) .bars div{color:#ffffffb0}#scr>.card:not(.card ~ .card) .bars i{background:#fff}
+.big{font-size:36px}
+
+/* linhas e números */
+.row{padding:8px 0;border-color:var(--ln)}
+.kv b{font-size:17px}
+
+/* botões */
+.b{border-radius:14px;box-shadow:0 6px 14px -8px var(--ac)}
+.b.s,.b.d{box-shadow:none}.b.s{border:0;background:var(--sf2)}
+.seg{gap:6px;background:var(--sf);padding:4px;border-radius:16px;box-shadow:0 1px 2px light-dark(#1a254012,#0006)}
+.seg button{border-radius:12px;min-height:38px;padding:7px 8px;box-shadow:none}
+.seg .b.s{background:transparent;color:var(--mut)}
+.day .b{border-radius:12px}
+input,select,textarea{border-radius:12px;border-color:var(--ln)}
+
+/* barras de progresso */
+.meter{height:12px;border-radius:6px;border:0;background:var(--sf2)}
+.meter i{border-radius:6px;background:linear-gradient(90deg,var(--ac),color-mix(in srgb,var(--ac) 60%,#fff))}
+.bars i{border-radius:6px 6px 2px 2px}
+
+/* etiquetas */
+.tag{border:0;background:var(--sf2);padding:2px 9px;border-radius:10px}
+.tag.r{background:light-dark(#fdeceb,#3a1512)}.tag.g{background:light-dark(#e6f6ec,#0f2a1b)}.tag.a{background:light-dark(#fff4d6,#33290b)}
+
+/* avisos */
+.alert{border-width:0 0 0 4px;border-radius:14px}
+
+/* barra de baixo e botão + */
+nav{margin:0 10px calc(8px + env(safe-area-inset-bottom,0px));border:0;border-radius:22px;padding-bottom:0;box-shadow:0 10px 30px -12px light-dark(#1a254055,#000)}
+nav button{min-height:60px}
+nav .on{color:var(--ac)}
+nav .on svg{background:color-mix(in srgb,var(--ac) 16%,transparent);border-radius:10px;padding:3px 12px;width:48px;height:28px;box-sizing:border-box}
+.fab{border-radius:50%;background:linear-gradient(140deg,var(--ac),color-mix(in srgb,var(--ac) 68%,#000));bottom:calc(86px + env(safe-area-inset-bottom,0px));box-shadow:0 12px 24px -8px var(--ac)}
+
+/* ---- refinamentos (rodada 2) ---- */
+:root{--ln:light-dark(#edf0f5,#1f2a3f)}
+#app{background:linear-gradient(180deg,color-mix(in srgb,var(--ac) 9%,var(--bg)) 0,var(--bg) 340px)}
+.card.hi{border:0;box-shadow:inset 0 4px 0 var(--ac),0 1px 2px light-dark(#1a254012,#0006),0 10px 26px -14px light-dark(#1a254040,#000a)}
+h3{font-size:16.5px}
+h3 .x{margin-left:auto}
+.tag{font-size:10.5px;padding:2px 8px;font-weight:600;letter-spacing:.1px}
+.row{font-size:14.5px}
+.row>b,.row>span:last-child:not(:first-child) b,.row>b.pos,.row>b.neg{font-family:Outfit,system-ui,sans-serif;font-weight:600;font-size:15.5px}
+.kv .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.6px;font-weight:600}
+.kv b{font-size:18px}
+#scr>.card:not(.card ~ .card) .big{font-size:40px;letter-spacing:-1px}
+#scr>.card:not(.card ~ .card)>.lbl:first-child,#scr>.card:not(.card ~ .card)>div:first-child>.lbl{text-transform:none}
+.alert{background:light-dark(#fff8e6,#2e250b);box-shadow:0 1px 2px light-dark(#1a254010,#0005)}
+.bar b{font-size:23px}
+nav{backdrop-filter:blur(8px)}
